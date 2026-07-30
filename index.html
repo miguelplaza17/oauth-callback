@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Callback OAuth</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    max-width: 640px; margin: 0 auto; padding: 3rem 1.25rem; line-height: 1.55;
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 .35rem; }
+  p.sub { margin: 0 0 1.75rem; opacity: .7; font-size: .95rem; }
+  .box {
+    border: 1px solid rgba(128,128,128,.35); border-radius: 10px;
+    padding: 1rem 1.15rem; margin-bottom: 1rem;
+  }
+  .label { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; opacity: .6; }
+  code {
+    display: block; margin-top: .5rem; word-break: break-all; font-size: .95rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  button {
+    font: inherit; font-size: .9rem; padding: .55rem 1.1rem; margin-top: .85rem;
+    border: 1px solid rgba(128,128,128,.4); border-radius: 7px;
+    background: transparent; color: inherit; cursor: pointer;
+  }
+  button:hover { border-color: rgba(128,128,128,.8); }
+  .erro { border-color: #d33; }
+  .aviso { font-size: .85rem; opacity: .65; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<h1>Callback OAuth</h1>
+<p class="sub">Página estática de redirecionamento. O código abaixo é lido da barra de endereços pelo seu próprio navegador e não é enviado a lugar nenhum.</p>
+<div id="saida"></div>
+<p class="aviso">Cole o valor no terminal, onde o <code style="display:inline">npm run auth</code> está aguardando. O código expira em poucos minutos e só pode ser usado uma vez.</p>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const code = params.get("code");
+  const erro = params.get("error_description") || params.get("error");
+  const saida = document.getElementById("saida");
+
+  if (code) {
+    const box = document.createElement("div");
+    box.className = "box";
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = "Authorization code";
+    const el = document.createElement("code");
+    el.textContent = code;
+    const btn = document.createElement("button");
+    btn.textContent = "Copiar";
+    btn.onclick = async () => {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = "Copiado";
+    };
+    box.append(label, el, btn);
+    saida.append(box);
+  } else if (erro) {
+    const box = document.createElement("div");
+    box.className = "box erro";
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = "Erro na autorização";
+    const el = document.createElement("code");
+    el.textContent = erro;
+    box.append(label, el);
+    saida.append(box);
+  } else {
+    const box = document.createElement("div");
+    box.className = "box";
+    box.textContent = "Nenhum código na URL. Abra esta página pelo fluxo de autorização do Mercado Livre.";
+    saida.append(box);
+  }
+</script>
+</body>
+</html>
